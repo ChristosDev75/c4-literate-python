@@ -198,10 +198,18 @@ class C4Model:
         # Track mapping from element name to C4 name
         self.element_name_map[annotation.element_name] = name
 
+        # Find the parent container for this operation based on filepath
+        parent_container_name = None
+        for container_name, container in self.containers.items():
+            if container.filepath == annotation.filepath:
+                parent_container_name = container_name
+                break
+
         operation = C4Operation(
             name=name,
             element_name=annotation.element_name,
-            filepath=annotation.filepath
+            filepath=annotation.filepath,
+            parent_container_name=parent_container_name
         )
 
         self.operations[name] = operation

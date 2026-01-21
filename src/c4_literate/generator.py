@@ -174,10 +174,14 @@ class StructurizrGenerator:
         if self.model.relationships:
             lines.append("        # Relationships")
             for rel in self.model.relationships:
-                source_id = self._safe_id(rel.source)
-                dest_id = self._safe_id(rel.destination)
+                # Resolve operations to their parent containers
+                source = self._resolve_element(rel.source)
+                dest = self._resolve_element(rel.destination)
+
+                source_id = self._safe_id(source)
+                dest_id = self._safe_id(dest)
                 desc = rel.description
-                
+
                 if rel.technology:
                     lines.append(
                         f'        {source_id} -> {dest_id} '
@@ -246,13 +250,37 @@ class StructurizrGenerator:
         
         return lines
     
+    def _resolve_element(self, element_name: str) -> str:
+        """
+        Resolve an element name to its parent if it's an operation.
+
+        Operations are not separate elements in Structurizr DSL - they're
+        just relationships from their parent container/component. This
+        method resolves operation names to their parent elements.
+
+        Args:
+            element_name: Name of element (could be operation, container, etc.)
+
+        Returns:
+            Resolved element name (container/component if operation, otherwise same)
+        """
+        # Check if this is an operation
+        if element_name in self.model.operations:
+            operation = self.model.operations[element_name]
+            # Return the parent container if it exists
+            if operation.parent_container_name:
+                return operation.parent_container_name
+
+        # Otherwise return as-is
+        return element_name
+
     def _safe_id(self, name: str) -> str:
         """
         Convert a name to a safe identifier for Structurizr DSL.
-        
+
         Args:
             name: Element name
-            
+
         Returns:
             Safe identifier (camelCase, no spaces or special chars)
         """
@@ -260,13 +288,13 @@ class StructurizrGenerator:
         words = name.replace('-', ' ').replace('_', ' ').split()
         if not words:
             return "element"
-        
+
         # First word lowercase, rest capitalized
         safe = words[0].lower()
         for word in words[1:]:
             safe += word.capitalize()
-        
+
         # Remove any remaining special characters
         safe = ''.join(c for c in safe if c.isalnum())
-        
+
         return safe or "element"
