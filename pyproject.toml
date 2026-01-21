@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "c4-literate-python"
+version = "0.9.0"
+description = "Generate C4 architecture diagrams from literate Python code"
+readme = "README.md"
+requires-python = ">=3.12"
+license = {text = "MIT"}
+authors = [
+    {name = "C4 Literate Python Contributors"}
+]
+keywords = [
+    "c4-model",
+    "architecture",
+    "documentation",
+    "literate-programming",
+    "structurizr"
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Documentation",
+    "Topic :: Software Development :: Code Generators"
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-cov>=4.1.0"
+]
+
+[project.scripts]
+c4-literate = "c4_literate.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/yourusername/c4-literate-python"
+Repository = "https://github.com/yourusername/c4-literate-python"
+Issues = "https://github.com/yourusername/c4-literate-python/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+c4_literate = ["c4-annotations-schema.yaml"]
