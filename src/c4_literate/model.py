@@ -49,6 +49,15 @@ class C4Person:
     description: str = ""
 
 
+@dataclass
+class C4Operation:
+    """Represents a significant operation/function within a component or container."""
+    name: str
+    element_name: str  # The actual function name in code
+    filepath: str = ""
+    parent_container_name: Optional[str] = None
+
+
 class C4Model:
     """
     Internal representation of a C4 model.
@@ -62,6 +71,7 @@ class C4Model:
         self.components: Dict[str, C4Component] = {}
         self.relationships: List[C4Relationship] = []
         self.persons: Dict[str, C4Person] = {}
+        self.operations: Dict[str, C4Operation] = {}
         # Map Python element names to C4 names
         self.element_name_map: Dict[str, str] = {}
     
@@ -81,10 +91,12 @@ class C4Model:
                 self._process_container(annotation, annotations)
             elif annotation.type == 'component':
                 self._process_component(annotation, annotations)
-        
+            elif annotation.type == 'operation':
+                self._process_operation(annotation)
+
         # Assign components to containers based on same filepath
         self._assign_components_to_containers()
-        
+
         # Second pass: Create relationships
         for annotation in annotations:
             if annotation.type in ('uses', 'used-by', 'used-by-person',
@@ -178,7 +190,22 @@ class C4Model:
         )
         
         self.components[name] = component
-    
+
+    def _process_operation(self, annotation: C4Annotation):
+        """Process an operation annotation."""
+        name = annotation.value
+
+        # Track mapping from element name to C4 name
+        self.element_name_map[annotation.element_name] = name
+
+        operation = C4Operation(
+            name=name,
+            element_name=annotation.element_name,
+            filepath=annotation.filepath
+        )
+
+        self.operations[name] = operation
+
     def _process_relationship(self, annotation: C4Annotation):
         """Process a relationship annotation."""
         # Parse relationship format:
@@ -337,7 +364,8 @@ class C4Model:
         all_elements = (
             set(self.containers.keys()) |
             set(self.components.keys()) |
-            set(self.persons.keys())
+            set(self.persons.keys()) |
+            set(self.operations.keys())
         )
         
         for rel in self.relationships:
