@@ -219,13 +219,23 @@ class StructurizrGenerator:
             lines.append('        }')
             lines.append("")
         
-        # Component view
+        # Component views (one per container that has components)
         if self.model.components:
-            lines.append('        component system "Components" {')
-            lines.append('            include *')
-            lines.append('            autoLayout')
-            lines.append('        }')
-            lines.append("")
+            # Find containers that have components
+            containers_with_components = set()
+            for component in self.model.components.values():
+                if component.parent_container_name:
+                    containers_with_components.add(component.parent_container_name)
+
+            # Generate a component view for each container
+            for container_name in containers_with_components:
+                container_id = self._safe_id(container_name)
+                view_name = f"{container_id}Components"
+                lines.append(f'        component {container_id} "{view_name}" {{')
+                lines.append('            include *')
+                lines.append('            autoLayout')
+                lines.append('        }')
+                lines.append("")
         
         # Styles
         lines.append("        styles {")
