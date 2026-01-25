@@ -352,7 +352,7 @@ class C4Model:
         
         # Check containers have required attributes
         for name, container in self.containers.items():
-            if not container.technology:
+            if not container.technology or container.technology == "Unknown":
                 errors.append(
                     f"Container '{name}' missing @c4-technology"
                 )
@@ -360,10 +360,10 @@ class C4Model:
                 errors.append(
                     f"Container '{name}' missing @c4-description"
                 )
-        
+
         # Check components have required attributes
         for name, component in self.components.items():
-            if not component.technology:
+            if not component.technology or component.technology == "Unknown":
                 errors.append(
                     f"Component '{name}' missing @c4-technology"
                 )

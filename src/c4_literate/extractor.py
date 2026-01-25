@@ -33,8 +33,9 @@ class AnnotationExtractor:
     """
     
     # Regex pattern for C4 annotations
+    # Allows whitespace after newline to handle indented docstrings
     C4_PATTERN = re.compile(
-        r'@c4-([\w-]+):\s*(.+?)(?=\n@c4-|\n\n|\Z)',
+        r'@c4-([\w-]+):\s*(.+?)(?=\n\s*@c4-|\n\n|\Z)',
         re.DOTALL
     )
     

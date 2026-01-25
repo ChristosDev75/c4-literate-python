@@ -40,9 +40,9 @@ dev = [
 c4-literate = "c4_literate.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/yourusername/c4-literate-python"
-Repository = "https://github.com/yourusername/c4-literate-python"
-Issues = "https://github.com/yourusername/c4-literate-python/issues"
+Homepage = "https://github.com/ChristosDev75/c4-literate-python"
+Repository = "https://github.com/ChristosDev75/c4-literate-python"
+Issues = "https://github.com/ChristosDev75/c4-literate-python/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
